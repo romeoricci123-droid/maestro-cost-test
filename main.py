@@ -1,9 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 app = FastAPI()
 
 users = {}
 orders = {}
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
 
 @app.post("/users")
 def create_user(payload: dict):
@@ -27,4 +32,12 @@ def create_order(payload: dict):
 
 @app.get("/users/{user_id}")
 def get_user(user_id: str):
+    if user_id not in users:
+        raise HTTPException(status_code=404, detail="User not found")
     return users[user_id]
+
+@app.get("/orders/{order_id}")
+def get_order(order_id: str):
+    if order_id not in orders:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return orders[order_id]
