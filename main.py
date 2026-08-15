@@ -1,3 +1,4 @@
+"""FastAPI microservice for user and order management."""
 from fastapi import FastAPI
 
 app = FastAPI()
